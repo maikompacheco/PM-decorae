@@ -1,0 +1,58 @@
+{
+	"version": "2.0.0",
+	"tasks": [
+		{
+			"label": "Dev Server",
+			"type": "shell",
+			"command": "npm run dev",
+			"isBackground": true,
+			"problemMatcher": []
+		},
+		{
+			"label": "Build + Deploy",
+			"type": "shell",
+			"command": "npm run build; if ($LASTEXITCODE -eq 0) { firebase deploy --only hosting,firestore } else { Write-Host 'BUILD FALHOU - deploy cancelado' -ForegroundColor Red }",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Build + Deploy",
+			"type": "shell",
+			"command": "npm run build; if ($LASTEXITCODE -eq 0) { firebase deploy --only hosting,firestore } else { Write-Host 'BUILD FALHOU - deploy cancelado' -ForegroundColor Red }",
+			"isBackground": false,
+			"problemMatcher": [
+				"$tsc"
+			]
+		},
+		{
+			"label": "Firebase Deploy",
+			"type": "shell",
+			"command": "firebase deploy --only \"hosting,firestore\"",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Deploy Hosting",
+			"type": "shell",
+			"command": "firebase deploy --only hosting",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Deploy Firestore Rules",
+			"type": "shell",
+			"command": "firebase deploy --only firestore",
+			"isBackground": false,
+			"problemMatcher": []
+		},
+		{
+			"label": "Deploy Firestore Rules",
+			"type": "shell",
+			"command": "firebase deploy --only firestore",
+			"isBackground": false,
+			"problemMatcher": []
+		}
+	]
+}

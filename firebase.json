@@ -1,0 +1,52 @@
+{
+    "firestore": {
+        "rules": "firestore.rules",
+        "indexes": "firestore.indexes.json"
+    },
+    "hosting": {
+        "public": "out",
+        "ignore": [
+            "firebase.json",
+            "**/.*",
+            "**/node_modules/**"
+        ],
+        "rewrites": [
+            {
+                "source": "/catalogo/**",
+                "destination": "/catalogo/_/index.html"
+            },
+            {
+                "source": "/clientes/**",
+                "destination": "/clientes/_/index.html"
+            },
+            {
+                "source": "/reservas/nova",
+                "destination": "/reservas/nova/index.html"
+            },
+            {
+                "source": "/reservas/**",
+                "destination": "/reservas/_/index.html"
+            }
+        ],
+        "headers": [
+            {
+                "source": "**/*.@(js|css)",
+                "headers": [
+                    {
+                        "key": "Cache-Control",
+                        "value": "public,max-age=31536000,immutable"
+                    }
+                ]
+            },
+            {
+                "source": "**",
+                "headers": [
+                    {
+                        "key": "Cache-Control",
+                        "value": "public,max-age=0,must-revalidate"
+                    }
+                ]
+            }
+        ]
+    }
+}

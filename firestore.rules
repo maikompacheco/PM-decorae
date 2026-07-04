@@ -1,0 +1,44 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Função helper: verifica se é administradora
+    // - e-mail principal (bootstrap)
+    // - ou lista em config/negocio.adminEmails
+    function isAdmin() {
+      return request.auth != null &&
+             (
+               request.auth.token.email == 'maikom.pacheco@gmail.com' ||
+               request.auth.token.email == 'laratondinflores@gmail.com' ||
+               (
+                 exists(/databases/$(database)/documents/config/negocio) &&
+                 get(/databases/$(database)/documents/config/negocio).data.adminEmails != null &&
+                 request.auth.token.email in get(/databases/$(database)/documents/config/negocio).data.adminEmails
+               )
+             );
+    }
+
+    // Catálogo: leitura pública para itens ativos, escrita somente admin
+    match /catalogo/{id} {
+      allow read:  if resource.data.ativo == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Config do negócio: leitura pública, escrita somente admin
+    match /config/{id} {
+      allow read:  if true;
+      allow write: if isAdmin();
+    }
+
+    // Clientes, reservas e despesas: somente admin
+    match /clientes/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /reservas/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /despesas/{id} {
+      allow read, write: if isAdmin();
+    }
+  }
+}
