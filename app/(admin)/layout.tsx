@@ -11,6 +11,8 @@ import type { User } from 'firebase/auth'
 const BOOTSTRAP_ADMIN_EMAILS = [
     'maikom.pacheco@gmail.com',
     'laratondinflores@gmail.com',
+    'matheus.bereta@gmail.com',
+    'amanda.bereta.ail@gmail.com',
 ]
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -64,7 +66,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
     if (!BOOTSTRAP_ADMIN_EMAILS.includes(email)) return null
 
     return (
-        <div className="flex h-screen overflow-hidden bg-cream">
+        <div className="flex h-[100dvh] overflow-hidden bg-cream">
             <Sidebar open={sidebarAberta} onClose={() => setSidebarAberta(false)} />
 
             <div className="flex flex-1 flex-col overflow-hidden lg:ml-0">

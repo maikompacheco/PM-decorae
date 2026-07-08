@@ -209,27 +209,28 @@ export default function EditarCatalogoPage() {
                         </label>
                         <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
                             {fotosExistentes.map((url, i) => (
-                                <div key={url + i} className="relative group aspect-square">
+                                <div key={url + i} className="relative aspect-square">
                                     <img src={url} alt={`Foto ${i + 1}`}
-                                        className="h-full w-full rounded-xl object-cover border-2 border-transparent group-hover:border-sage/40 transition-all"
+                                        className="h-full w-full rounded-xl object-cover border border-quartz/40"
                                     />
+                                    {/* Badge capa */}
                                     {i === 0 && (
                                         <span className="absolute top-1 left-1 flex items-center gap-0.5 rounded-full bg-gold/90 px-1.5 py-0.5 text-[10px] font-medium text-white shadow">
                                             <Star className="h-2.5 w-2.5" fill="currentColor" /> Capa
                                         </span>
                                     )}
-                                    <div className="absolute inset-0 flex items-end justify-center gap-1 pb-1.5 opacity-0 group-hover:opacity-100 transition-opacity">
-                                        {i !== 0 && (
-                                            <button type="button" onClick={() => definirCapaFoto(i)}
-                                                className="rounded-lg bg-gold/90 px-1.5 py-0.5 text-[10px] font-medium text-white hover:bg-gold transition-colors shadow">
-                                                Capa
-                                            </button>
-                                        )}
-                                        <button type="button" onClick={() => removerFotoExistente(i)}
-                                            className="rounded-lg bg-red-500/90 px-1.5 py-0.5 text-[10px] font-medium text-white hover:bg-red-500 transition-colors shadow">
-                                            <X className="h-3 w-3" />
+                                    {/* Botão remover — sempre visível */}
+                                    <button type="button" onClick={() => removerFotoExistente(i)}
+                                        className="absolute top-1 right-1 flex h-6 w-6 items-center justify-center rounded-full bg-red-500/90 text-white shadow active:bg-red-600">
+                                        <X className="h-3 w-3" />
+                                    </button>
+                                    {/* Botão definir capa — sempre visível para não-capa */}
+                                    {i !== 0 && (
+                                        <button type="button" onClick={() => definirCapaFoto(i)}
+                                            className="absolute bottom-1 left-1 rounded-full bg-gold/90 px-1.5 py-0.5 text-[10px] font-medium text-white shadow active:bg-gold">
+                                            Capa
                                         </button>
-                                    </div>
+                                    )}
                                 </div>
                             ))}
                         </div>

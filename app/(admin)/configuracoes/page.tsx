@@ -80,19 +80,19 @@ export default function ConfiguracoesPage() {
                 <div className="rounded-2xl border border-quartz/40 bg-white p-5">
                     <h2 className="mb-4 font-playfair font-semibold text-primary">Logo do Negócio</h2>
                     <div className="flex items-center gap-4">
-                        <div className="flex h-20 w-20 items-center justify-center overflow-hidden rounded-2xl bg-rose/20">
+                        <div className="flex h-20 w-20 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-rose/20">
                             {logoAtual ? (
                                 <Image src={logoAtual} alt="Logo" width={80} height={80} className="h-full w-full object-cover" />
                             ) : (
                                 <Flower2 className="h-10 w-10 text-rose-dark" />
                             )}
                         </div>
-                        <div>
-                            <label htmlFor="logo" className={`cursor-pointer rounded-xl border border-quartz px-4 py-2 text-sm font-medium text-muted hover:bg-cream-dark transition-colors ${logoSalvando ? 'opacity-50 pointer-events-none' : ''}`}>
+                        <div className="flex flex-col justify-center gap-1.5">
+                            <label htmlFor="logo" className={`inline-flex cursor-pointer items-center rounded-xl border border-quartz px-4 py-2 text-sm font-medium text-muted transition-colors ${logoSalvando ? 'opacity-50 pointer-events-none' : 'active:bg-cream-dark'}`}>
                                 {logoSalvando ? 'Salvando...' : 'Trocar logo'}
                             </label>
                             <input id="logo" type="file" accept="image/*" className="hidden" onChange={handleLogoChange} disabled={logoSalvando} />
-                            <p className="mt-1 text-xs text-muted">PNG ou JPG, até 2 MB · Salva automaticamente</p>
+                            <p className="text-xs text-muted">PNG ou JPG, até 2 MB · Salva automaticamente</p>
                         </div>
                     </div>
                 </div>

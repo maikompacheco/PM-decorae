@@ -13,6 +13,9 @@ import {
     LogOut,
     Flower2,
     X,
+    Archive,
+    Sparkles,
+    ExternalLink,
 } from 'lucide-react'
 import { cn } from '@/lib/utils'
 import { signOut } from '@/lib/firebase/auth'
@@ -23,6 +26,8 @@ const NAV = [
     { href: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { href: '/reservas', label: 'Reservas', icon: CalendarDays },
     { href: '/catalogo', label: 'Catálogo', icon: Package },
+    { href: '/acervo', label: 'Acervo', icon: Archive },
+    { href: '/projetos-digitais', label: 'Projetos Digitais', icon: Sparkles },
     { href: '/clientes', label: 'Clientes', icon: Users },
     { href: '/financeiro', label: 'Financeiro', icon: Wallet },
     { href: '/configuracoes', label: 'Configurações', icon: Settings },
@@ -54,7 +59,7 @@ export default function Sidebar({ open = true, onClose }: Props) {
             )}
 
             <aside className={cn(
-                'fixed left-0 top-0 z-50 flex h-full w-60 flex-col bg-cream border-r border-quartz/50',
+                'fixed left-0 top-0 z-50 flex h-[100dvh] w-60 flex-col bg-cream border-r border-quartz/50',
                 'transition-transform duration-300',
                 'lg:translate-x-0 lg:static lg:z-auto',
                 open ? 'translate-x-0' : '-translate-x-full'
@@ -109,7 +114,16 @@ export default function Sidebar({ open = true, onClose }: Props) {
                 </nav>
 
                 {/* Logout */}
-                <div className="border-t border-quartz/40 p-3">
+                <div className="border-t border-quartz/40 p-3 space-y-1 pb-safe">
+                    <a
+                        href="/catalogo-publico"
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-cream-dark hover:text-primary transition-colors"
+                    >
+                        <ExternalLink className="h-4 w-4" />
+                        Ver Catálogo Público
+                    </a>
                     <button
                         onClick={handleLogout}
                         className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-muted hover:bg-red-50 hover:text-red-600 transition-colors"

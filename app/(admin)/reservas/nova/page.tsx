@@ -11,6 +11,7 @@ import { reservaSchema, type ReservaForm } from '@/lib/schemas'
 import { useReservas, calcularTotalReserva } from '@/lib/hooks/useReservas'
 import { useCatalogo } from '@/lib/hooks/useCatalogo'
 import { useClientes } from '@/lib/hooks/useClientes'
+import { useAcervo } from '@/lib/hooks/useAcervo'
 import PageHeader from '@/components/ui/PageHeader'
 import LoadingSpinner, { PageLoading } from '@/components/ui/LoadingSpinner'
 import MoneyDisplay from '@/components/ui/MoneyDisplay'
@@ -21,6 +22,7 @@ export default function NovaReservaPage() {
     const router = useRouter()
     const { criarReserva, verificarDisponibilidade } = useReservas()
     const { itens: itensCatalogo, loading: loadingCat } = useCatalogo()
+    const { itens: itensAcervo, loading: loadingAcervo } = useAcervo()
     const { clientes, loading: loadingCli } = useClientes()
 
     const [etapa, setEtapa] = useState(1)
@@ -29,6 +31,10 @@ export default function NovaReservaPage() {
     const [qtdSel, setQtdSel] = useState(1)
     const [dispInfo, setDispInfo] = useState<Record<string, number>>({})
     const [salvando, setSalvando] = useState(false)
+    const [abaItens, setAbaItens] = useState<'catalogo' | 'acervo'>('catalogo')
+    const [acervoSel, setAcervoSel] = useState('')
+    const [acervoQtd, setAcervoQtd] = useState(1)
+    const [acervoPreco, setAcervoPreco] = useState(0)
 
     const { register, handleSubmit, watch, control, formState: { errors } } = useForm<ReservaForm>({
         // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -39,7 +45,7 @@ export default function NovaReservaPage() {
     const dataRetirada = watch('dataRetirada')
     const dataDevolucao = watch('dataDevolucao')
 
-    if (loadingCat || loadingCli) return <PageLoading />
+    if (loadingCat || loadingCli || loadingAcervo) return <PageLoading />
 
     const cliente = clientes.find(c => c.id === clienteId)
     const total = calcularTotalReserva(itens)
@@ -68,10 +74,25 @@ export default function NovaReservaPage() {
         setItens(prev => {
             const existe = prev.find(i => i.itemId === itemSel)
             if (existe) return prev.map(i => i.itemId === itemSel ? { ...i, quantidade: i.quantidade + qtdSel } : i)
-            return [...prev, { itemId: item.id, nomeItem: item.nome, quantidade: qtdSel, precoUnitario: item.preco }]
+            return [...prev, { itemId: item.id, nomeItem: item.nome, quantidade: qtdSel, precoUnitario: item.preco, origem: 'catalogo' as const }]
         })
         setItemSel('')
         setQtdSel(1)
+    }
+
+    function adicionarItemAcervo() {
+        if (!acervoSel) return
+        const item = itensAcervo.find(i => i.id === acervoSel)
+        if (!item) return
+        const chave = `acervo_${item.id}`
+        setItens(prev => {
+            const existe = prev.find(i => i.itemId === chave)
+            if (existe) return prev.map(i => i.itemId === chave ? { ...i, quantidade: i.quantidade + acervoQtd } : i)
+            return [...prev, { itemId: chave, nomeItem: `${item.nome} (Acervo)`, quantidade: acervoQtd, precoUnitario: acervoPreco, origem: 'acervo' as const }]
+        })
+        setAcervoSel('')
+        setAcervoQtd(1)
+        setAcervoPreco(0)
     }
 
     async function onSubmit(data: ReservaForm) {
@@ -177,35 +198,100 @@ export default function NovaReservaPage() {
                         <div className="space-y-4">
                             <div className="rounded-2xl border border-quartz/40 bg-white p-5 space-y-4">
                                 <h2 className="font-playfair font-semibold text-primary">Adicionar Itens</h2>
-                                <p className="text-xs text-muted">
-                                    Para verificar disponibilidade corretamente, preencha as datas primeiro (etapa 3).
-                                </p>
-                                <div className="flex gap-2">
-                                    <select
-                                        value={itemSel}
-                                        onChange={async e => { setItemSel(e.target.value); await verificarItem(e.target.value) }}
-                                        className="flex-1 rounded-xl border border-quartz bg-cream px-3 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-sage/40"
+
+                                {/* Abas Catálogo / Acervo */}
+                                <div className="flex rounded-xl border border-quartz overflow-hidden">
+                                    <button
+                                        type="button"
+                                        onClick={() => setAbaItens('catalogo')}
+                                        className={`flex-1 py-2 text-sm font-medium transition-colors ${abaItens === 'catalogo' ? 'bg-sage text-white' : 'bg-white text-muted hover:bg-cream-dark'}`}
                                     >
-                                        <option value="">Selecionar item...</option>
-                                        {itensCatalogo.filter(i => i.ativo).map(i => (
-                                            <option key={i.id} value={i.id}>
-                                                {i.nome} — R${i.preco.toFixed(2).replace('.', ',')}
-                                                {dispInfo[i.id] !== undefined ? ` (${dispInfo[i.id]} disp.)` : ''}
-                                            </option>
-                                        ))}
-                                    </select>
-                                    <input
-                                        type="number"
-                                        min={1}
-                                        value={qtdSel}
-                                        onChange={e => setQtdSel(Number(e.target.value))}
-                                        className="w-20 rounded-xl border border-quartz bg-cream px-3 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-sage/40 text-center"
-                                    />
-                                    <button type="button" onClick={adicionarItem}
-                                        className="rounded-xl bg-sage/20 px-3 py-2 text-sage-dark hover:bg-sage/30 transition-colors">
-                                        <Plus className="h-4 w-4" />
+                                        📦 Catálogo
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setAbaItens('acervo')}
+                                        className={`flex-1 py-2 text-sm font-medium transition-colors ${abaItens === 'acervo' ? 'bg-sage text-white' : 'bg-white text-muted hover:bg-cream-dark'}`}
+                                    >
+                                        🗃️ Acervo
                                     </button>
                                 </div>
+
+                                {/* Aba Catálogo */}
+                                {abaItens === 'catalogo' && (
+                                    <>
+                                        <p className="text-xs text-muted">Para verificar disponibilidade corretamente, preencha as datas primeiro (etapa 3).</p>
+                                        <div className="flex gap-2">
+                                            <select
+                                                value={itemSel}
+                                                onChange={async e => { setItemSel(e.target.value); await verificarItem(e.target.value) }}
+                                                className="flex-1 rounded-xl border border-quartz bg-cream px-3 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-sage/40"
+                                            >
+                                                <option value="">Selecionar item...</option>
+                                                {itensCatalogo.filter(i => i.ativo).map(i => (
+                                                    <option key={i.id} value={i.id}>
+                                                        {i.nome} — R${i.preco.toFixed(2).replace('.', ',')}
+                                                        {dispInfo[i.id] !== undefined ? ` (${dispInfo[i.id]} disp.)` : ''}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <input
+                                                type="number" min={1} value={qtdSel}
+                                                onChange={e => setQtdSel(Number(e.target.value))}
+                                                className="w-20 rounded-xl border border-quartz bg-cream px-3 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-sage/40 text-center"
+                                            />
+                                            <button type="button" onClick={adicionarItem}
+                                                className="rounded-xl bg-sage/20 px-3 py-2 text-sage-dark hover:bg-sage/30 transition-colors">
+                                                <Plus className="h-4 w-4" />
+                                            </button>
+                                        </div>
+                                    </>
+                                )}
+
+                                {/* Aba Acervo */}
+                                {abaItens === 'acervo' && (
+                                    <>
+                                        <p className="text-xs text-muted">Adicione itens extras do acervo físico. Informe o valor a cobrar (pode ser R$ 0).</p>
+                                        <div className="flex flex-col gap-2">
+                                            <select
+                                                value={acervoSel}
+                                                onChange={e => setAcervoSel(e.target.value)}
+                                                className="w-full rounded-xl border border-quartz bg-cream px-3 py-2.5 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-sage/40"
+                                            >
+                                                <option value="">Selecionar item do acervo...</option>
+                                                {itensAcervo.filter(i => i.ativo).map(i => (
+                                                    <option key={i.id} value={i.id}>
+                                                        {i.nome} ({i.quantidade} unid.) — {i.categoria}
+                                                    </option>
+                                                ))}
+                                            </select>
+                                            <div className="flex gap-2">
+                                                <div className="flex-1">
+                                                    <label className="mb-1 block text-[10px] text-muted uppercase tracking-wide">Qtd.</label>
+                                                    <input
+                                                        type="number" min={1} value={acervoQtd}
+                                                        onChange={e => setAcervoQtd(Number(e.target.value))}
+                                                        className="w-full rounded-xl border border-quartz bg-cream px-3 py-2 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-sage/40 text-center"
+                                                    />
+                                                </div>
+                                                <div className="flex-1">
+                                                    <label className="mb-1 block text-[10px] text-muted uppercase tracking-wide">Valor unitário (R$)</label>
+                                                    <CurrencyInput
+                                                        value={acervoPreco}
+                                                        onChange={setAcervoPreco}
+                                                        className="w-full rounded-xl border border-quartz bg-cream px-3 py-2 text-sm text-primary focus:outline-none focus:ring-2 focus:ring-sage/40"
+                                                    />
+                                                </div>
+                                                <div className="flex items-end">
+                                                    <button type="button" onClick={adicionarItemAcervo}
+                                                        className="rounded-xl bg-sage/20 px-3 py-2 text-sage-dark hover:bg-sage/30 transition-colors">
+                                                        <Plus className="h-4 w-4" />
+                                                    </button>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </>
+                                )}
                             </div>
 
                             {itens.length > 0 && (

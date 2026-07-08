@@ -23,6 +23,10 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: '#F4C2C2',
+  width: 'device-width',
+  initialScale: 1,
+  maximumScale: 1,
+  viewportFit: 'cover',
 }
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
@@ -31,7 +35,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
       <body className="min-h-full bg-cream font-[var(--font-inter)] text-primary antialiased">
         {children}
         <Toaster
-          position="top-right"
+          position="top-center"
           richColors
           toastOptions={{
             style: { fontFamily: 'var(--font-inter)' },

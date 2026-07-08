@@ -68,6 +68,7 @@ export interface ItemReserva {
     nomeItem: string
     quantidade: number
     precoUnitario: number
+    origem?: 'catalogo' | 'acervo' | 'avulso'
 }
 
 export interface Reserva {
@@ -108,6 +109,61 @@ export interface ConfigNegocio {
     instagram?: string
     logoUrl?: string
     adminEmails?: string[]
+}
+
+// ─── Item do Acervo (Inventário físico) ──────────────────────────────────────
+export interface ItemAcervo {
+    id: string
+    nome: string
+    descricao?: string
+    categoria: string
+    quantidade: number
+    fotos: string[]
+    observacoes?: string
+    ativo: boolean
+    criadoEm: Date
+}
+
+// ─── Tipos de Projeto Digital ─────────────────────────────────────────────────
+export const TIPOS_PROJETO_DIGITAL = [
+    'É só um bolinho',
+    'Pocket',
+    'Parabéns',
+    'Balãozinho',
+    'Confete',
+] as const
+export type TipoProjetoDigital = (typeof TIPOS_PROJETO_DIGITAL)[number]
+
+export const STATUS_PROJETO = ['rascunho', 'apresentado', 'aprovado', 'recusado'] as const
+export type StatusProjeto = (typeof STATUS_PROJETO)[number]
+
+export const STATUS_PROJETO_LABELS: Record<StatusProjeto, string> = {
+    rascunho: 'Rascunho',
+    apresentado: 'Apresentado',
+    aprovado: 'Aprovado',
+    recusado: 'Recusado',
+}
+
+export const STATUS_PROJETO_COLORS: Record<StatusProjeto, string> = {
+    rascunho: 'bg-quartz/30 text-quartz-dark border-quartz',
+    apresentado: 'bg-gold/30 text-gold-dark border-gold',
+    aprovado: 'bg-sage/30 text-sage-dark border-sage',
+    recusado: 'bg-red-100 text-red-600 border-red-200',
+}
+
+export interface ProjetoDigital {
+    id: string
+    nome: string
+    tipoProjeto: TipoProjetoDigital
+    clienteNome: string
+    clienteTelefone?: string
+    descricao?: string
+    fotos: string[]
+    valorOrcamento: number
+    status: StatusProjeto
+    observacoes?: string
+    criadoEm: Date
+    atualizadoEm: Date
 }
 
 // ─── Métricas do Dashboard ────────────────────────────────────────────────────

@@ -32,14 +32,14 @@ function MetricaCard({
     return (
         <Wrapper
             href={link ?? '#'}
-            className={`flex items-center gap-4 rounded-2xl border border-quartz/40 bg-white p-5 shadow-sm hover:shadow-md transition-shadow ${link ? 'cursor-pointer' : ''}`}
+            className={`flex flex-col gap-3 rounded-2xl border border-quartz/40 bg-white p-4 shadow-sm active:shadow-md transition-shadow ${link ? 'cursor-pointer' : ''}`}
         >
-            <div className={`flex h-12 w-12 items-center justify-center rounded-xl ${cor}`}>
-                <Icon className="h-6 w-6" />
+            <div className={`flex h-9 w-9 items-center justify-center rounded-xl ${cor}`}>
+                <Icon className="h-4 w-4" />
             </div>
             <div>
-                <p className="text-xs font-medium text-muted uppercase tracking-wide">{titulo}</p>
-                <p className="font-playfair text-2xl font-bold text-primary">{valor}</p>
+                <p className="text-[11px] font-medium text-muted uppercase tracking-wide leading-tight">{titulo}</p>
+                <p className="font-playfair text-xl font-bold text-primary mt-0.5">{valor}</p>
             </div>
         </Wrapper>
     )

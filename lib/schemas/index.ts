@@ -1,4 +1,5 @@
 import { z } from 'zod'
+import { TIPOS_PROJETO_DIGITAL } from '@/types'
 
 // ─── Cliente ──────────────────────────────────────────────────────────────────
 export const clienteSchema = z.object({
@@ -56,3 +57,27 @@ export const configNegocioSchema = z.object({
     adminEmails: z.array(z.string().email('E-mail inválido')).default([]),
 })
 export type ConfigNegocioForm = z.infer<typeof configNegocioSchema>
+
+// ─── Item do Acervo ───────────────────────────────────────────────────────────
+export const itemAcervoSchema = z.object({
+    nome: z.string().min(1, 'Nome é obrigatório'),
+    descricao: z.string().optional().default(''),
+    categoria: z.string().optional().transform(v => v || 'Geral'),
+    quantidade: z.coerce.number().int().min(1, 'Quantidade mínima é 1'),
+    observacoes: z.string().optional(),
+    ativo: z.boolean().default(true),
+})
+export type ItemAcervoForm = z.infer<typeof itemAcervoSchema>
+
+// ─── Projeto Digital ─────────────────────────────────────────────────────────
+export const projetoDigitalSchema = z.object({
+    nome: z.string().min(1, 'Nome do projeto é obrigatório'),
+    tipoProjeto: z.enum(TIPOS_PROJETO_DIGITAL, { required_error: 'Selecione o tipo de projeto' }),
+    clienteNome: z.string().min(1, 'Nome do cliente é obrigatório'),
+    clienteTelefone: z.string().optional(),
+    descricao: z.string().optional(),
+    valorOrcamento: z.coerce.number().min(0, 'Valor inválido'),
+    status: z.enum(['rascunho', 'apresentado', 'aprovado', 'recusado']).default('rascunho'),
+    observacoes: z.string().optional(),
+})
+export type ProjetoDigitalForm = z.infer<typeof projetoDigitalSchema>

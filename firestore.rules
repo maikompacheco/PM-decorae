@@ -40,5 +40,15 @@ service cloud.firestore {
     match /despesas/{id} {
       allow read, write: if isAdmin();
     }
+
+    // Acervo (inventário físico): somente admin
+    match /acervo/{id} {
+      allow read, write: if isAdmin();
+    }
+
+    // Projetos Digitais: somente admin
+    match /projetos-digitais/{id} {
+      allow read, write: if isAdmin();
+    }
   }
 }

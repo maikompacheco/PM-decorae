@@ -66,3 +66,14 @@ body {
 .animate-fade-in {
   animation: fade-in 0.3s ease-out;
 }
+
+/* Safe area iOS (notch / home indicator) */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+/* Previne double-tap zoom no iOS em botões e links */
+button,
+a {
+  touch-action: manipulation;
+}
